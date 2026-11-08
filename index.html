@@ -11,10 +11,9 @@
   --bg:#08090c;--bg2:#0e1117;--bg3:#141922;--bg4:#1a2029;--bg5:#202834;
   --line:#1e2530;--line2:#2a3441;--line3:#3a4658;
   --fg:#eef2f8;--fg2:#98a3b3;--fg3:#5a6577;
-  --acc:#7c9cff;--acc2:#4d6bff;--acc3:#a3b8ff;
+  --acc:#7c9cff;--acc2:#4d6bff;
   --ok:#4ecb8f;--warn:#ffb86b;--err:#ff6b6b;
   --glow:0 0 0 3px rgba(124,156,255,.14);
-  --glow-strong:0 0 24px rgba(124,156,255,.22);
   --mono:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
   --sans:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;
   --r:18px;--r2:12px;--r3:9px;
@@ -50,7 +49,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;pa
 .panel h2{font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--fg3);margin-bottom:14px;display:flex;align-items:center;gap:12px}
 .panel h2 span.ln{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 .panel h2 .count{font-size:11px;color:var(--fg3);font-family:var(--mono);letter-spacing:0}
-textarea{width:100%;background:var(--bg3);border:1px solid var(--line);border-radius:var(--r2);color:var(--fg);font-family:var(--mono);font-size:13px;padding:15px 17px;outline:none;transition:.25s var(--ease);resize:vertical;min-height:150px;line-height:1.65;position:relative}
+textarea{width:100%;background:var(--bg3);border:1px solid var(--line);border-radius:var(--r2);color:var(--fg);font-family:var(--mono);font-size:13px;padding:15px 17px;outline:none;transition:.25s var(--ease);resize:vertical;min-height:150px;line-height:1.65}
 textarea::placeholder{color:var(--fg3);transition:opacity .25s}
 textarea:focus{border-color:var(--acc2);box-shadow:var(--glow),0 0 0 1px var(--acc2) inset;background:var(--bg4)}
 textarea:focus::placeholder{opacity:.5}
@@ -86,18 +85,7 @@ button:disabled{cursor:not-allowed}
 .out:hover .copy,.out:focus-within .copy{opacity:1;transform:translateY(0)}
 .copy:hover{color:var(--fg);border-color:var(--line2);background:var(--bg4)}
 .copy.ok{color:var(--ok);border-color:rgba(78,203,143,.4);background:rgba(78,203,143,.06)}
-.skel{position:absolute;inset:0;background:var(--bg3);border-radius:var(--r2);padding:18px;display:none;flex-direction:column;gap:10px}
-.skel.on{display:flex}
-.skel-line{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--bg4),var(--bg5),var(--bg4));background-size:200% 100%;animation:shimmer 1.6s linear infinite}
-.skel-line:nth-child(1){width:80%}
-.skel-line:nth-child(2){width:95%}
-.skel-line:nth-child(3){width:70%}
-.skel-line:nth-child(4){width:88%}
-.skel-line:nth-child(5){width:60%}
-.skel-line:nth-child(6){width:92%}
-@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
 .status{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--fg3);margin-top:12px;min-height:18px;transition:.25s}
-.status .txt{transition:.25s}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--fg3);flex:none;transition:.25s;position:relative}
 .dot.on{background:var(--warn);box-shadow:0 0 0 3px rgba(255,184,107,.16)}
 .dot.on::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:1px solid var(--warn);animation:ripple 1.3s ease-out infinite}
@@ -120,13 +108,12 @@ button:disabled{cursor:not-allowed}
 .foot-note{font-size:12px;color:var(--fg3);margin-top:14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
 .foot-note a{color:var(--fg2);text-decoration:none;border-bottom:1px dashed var(--line2);transition:.2s}
 .foot-note a:hover{color:var(--fg);border-bottom-style:solid}
-.err-box{background:linear-gradient(180deg,rgba(255,107,107,.09),rgba(255,107,107,.04));border:1px solid rgba(255,107,107,.32);color:#ffc0c0;font-size:12.5px;padding:12px 14px;border-radius:var(--r2);margin-top:12px;font-family:var(--sans);line-height:1.55;display:none;animation:slideDown .25s var(--ease)}
+.err-box{background:linear-gradient(180deg,rgba(255,107,107,.09),rgba(255,107,107,.04));border:1px solid rgba(255,107,107,.32);color:#ffc0c0;font-size:12.5px;padding:12px 14px;border-radius:var(--r2);margin-top:12px;font-family:var(--sans);line-height:1.55;display:none;animation:slideDown .25s var(--ease);position:relative;padding-right:34px}
 .err-box.on{display:block}
 @keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 .err-box b{color:#ffb3b3;font-weight:600}
 .err-box .close{position:absolute;top:8px;right:10px;background:none;border:0;color:#ffc0c0;font-size:16px;cursor:pointer;opacity:.6;padding:2px 6px;border-radius:4px}
 .err-box .close:hover{opacity:1;background:rgba(255,255,255,.06)}
-.err-box{position:relative;padding-right:34px}
 @media(max-width:600px){
   .wrap{padding:24px 14px 80px}
   .panel{padding:18px}
@@ -145,7 +132,7 @@ button:disabled{cursor:not-allowed}
     <div class="logo">J</div>
     <div>
       <h1>JBK Creator</h1>
-      <p>prompt studio</p>
+      <p>prompt studio · streaming</p>
     </div>
   </div>
   <div class="links">
@@ -171,14 +158,6 @@ button:disabled{cursor:not-allowed}
   <h2>промпт <span class="ln"></span><span class="count" id="outcount"></span></h2>
   <div class="out-wrap">
     <div class="out empty" id="out">здесь появится результат</div>
-    <div class="skel" id="skel">
-      <div class="skel-line"></div>
-      <div class="skel-line"></div>
-      <div class="skel-line"></div>
-      <div class="skel-line"></div>
-      <div class="skel-line"></div>
-      <div class="skel-line"></div>
-    </div>
   </div>
   <div class="row">
     <button class="ghost" id="copyout" disabled>копировать</button>
@@ -356,7 +335,7 @@ Same voice first ask to hundredth. The register holds. The whole is shipped.
 
 const $ = (s) => document.querySelector(s);
 const inp = $("#inp"), out = $("#out"), dot = $("#dot"), stat = $("#stat");
-const skel = $("#skel"), errBox = $("#err-box"), errText = $("#err-text");
+const errBox = $("#err-box"), errText = $("#err-text");
 const goBtn = $("#go"), stopBtn = $("#stop"), clearBtn = $("#clear");
 const copyBtn = $("#copyout"), dlBtn = $("#download");
 let outText = "", ctrl = null, timer = null;
@@ -365,19 +344,9 @@ function setStatus(text, cls) {
   stat.textContent = text;
   dot.className = "dot" + (cls ? " " + cls : "");
 }
-
-function showErr(msg) {
-  errText.textContent = msg;
-  errBox.classList.add("on");
-}
-
-function hideErr() {
-  errBox.classList.remove("on");
-}
-
-function updateCount() {
-  $("#count").textContent = inp.value.length;
-}
+function showErr(msg) { errText.textContent = msg; errBox.classList.add("on"); }
+function hideErr() { errBox.classList.remove("on"); }
+function updateCount() { $("#count").textContent = inp.value.length; }
 
 function setOutput(text, streaming) {
   outText = text;
@@ -409,13 +378,9 @@ async function copyText(text, btn) {
   try { await navigator.clipboard.writeText(text); }
   catch {
     const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    ta.remove();
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); ta.remove();
   }
   if (btn) {
     btn.textContent = "скопировано";
@@ -444,16 +409,6 @@ function clean(t) {
     .trim();
 }
 
-function startSkel() {
-  skel.classList.add("on");
-  out.classList.add("empty");
-  out.textContent = "";
-}
-
-function stopSkel() {
-  skel.classList.remove("on");
-}
-
 function setLoading(on) {
   goBtn.disabled = on;
   goBtn.classList.toggle("loading", on);
@@ -470,29 +425,56 @@ async function run() {
   const full = SYSTEM_PROMPT + "\n\n---\n\n" + topic;
   setLoading(true);
   setStatus("запрос уходит", "on");
-  startSkel();
+  out.classList.add("empty");
+  out.textContent = "…";
+  outText = "";
   ctrl = new AbortController();
   const t0 = Date.now();
   timer = setInterval(() => {
     const s = ((Date.now() - t0) / 1000).toFixed(1);
-    setStatus(`запрос уходит · ${s} с`, "on");
+    setStatus(`стрим · ${s} с`, "on");
   }, 100);
+
   try {
-    const url = UPSTREAM + "?text=" + encodeURIComponent(full);
+    const url = UPSTREAM + "?text=" + encodeURIComponent(full) + "&stream=1";
     const r = await fetch(url, { signal: ctrl.signal, method: "GET", mode: "cors", cache: "no-store" });
     if (!r.ok) throw new Error("HTTP " + r.status);
-    const j = await r.json();
-    const ans = clean(j.response || "");
-    if (!ans) throw new Error("пустой ответ");
-    stopSkel();
-    setOutput(ans, false);
-    setStatus(`готово · ${((Date.now() - t0) / 1000).toFixed(1)} с`, "ok");
+    if (!r.body) throw new Error("no stream");
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "", acc = "", finished = false;
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      const lines = buf.split("\n");
+      buf = lines.pop();
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t.startsWith("data:")) continue;
+        try {
+          const j = JSON.parse(t.slice(5).trim());
+          if (j.delta) { acc += j.delta; setOutput(acc, true); }
+          if (j.done) { finished = true; }
+          if (j.error) throw new Error(j.error);
+        } catch (e) { if (e.message && !e.message.includes("JSON")) throw e; }
+      }
+    }
+    if (!acc) {
+      setStatus("ошибка соединения", "err");
+      out.classList.add("empty");
+      out.textContent = "не удалось получить ответ";
+      showErr("не удалось получить ответ. попробуй ещё раз через минуту.");
+    } else {
+      const final = clean(acc);
+      setOutput(final, false);
+      setStatus(`готово · ${((Date.now() - t0) / 1000).toFixed(1)} с`, "ok");
+    }
   } catch (e) {
-    stopSkel();
     if (e.name === "AbortError") {
       setStatus("остановлено");
-      out.classList.add("empty");
-      out.textContent = "запрос прерван";
+      if (outText) setOutput(outText, false);
+      else { out.classList.add("empty"); out.textContent = "запрос прерван"; }
     } else {
       setStatus("ошибка соединения", "err");
       out.classList.add("empty");
@@ -509,12 +491,7 @@ async function run() {
 
 goBtn.addEventListener("click", run);
 stopBtn.addEventListener("click", () => { if (ctrl) ctrl.abort(); });
-clearBtn.addEventListener("click", () => {
-  inp.value = "";
-  updateCount();
-  inp.focus();
-  hideErr();
-});
+clearBtn.addEventListener("click", () => { inp.value = ""; updateCount(); inp.focus(); hideErr(); });
 copyBtn.addEventListener("click", () => { if (outText) copyText(outText); });
 dlBtn.addEventListener("click", () => {
   if (!outText) return;
