@@ -1,0 +1,138 @@
+name: Build ShosAI iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ShosAI-iOS/**"
+      - ".github/workflows/ios-ipa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-unsigned-ipa:
+    name: Build unsigned iOS IPA
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: ShosAI-iOS
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Show build environment
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Create temporary iOS app project
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import plistlib
+
+          root = Path.cwd()
+          project = root / "_CIApp"
+          project.mkdir(exist_ok=True)
+          (project / "ShosAI").mkdir(exist_ok=True)
+
+          for source in (root / "ShosAI").glob("*.swift"):
+              (project / "ShosAI" / source.name).write_bytes(source.read_bytes())
+
+          info = {
+              "CFBundleDisplayName": "ShosAI",
+              "CFBundleIdentifier": "ai.shos.mobile",
+              "CFBundleName": "ShosAI",
+              "CFBundleShortVersionString": "3.3.0",
+              "CFBundleVersion": "36",
+              "UILaunchScreen": {"UIColorName": "LaunchBackground"},
+              "UISupportedInterfaceOrientations": [
+                  "UIInterfaceOrientationPortrait",
+                  "UIInterfaceOrientationLandscapeLeft",
+                  "UIInterfaceOrientationLandscapeRight",
+              ],
+              "NSMicrophoneUsageDescription": "ShosAI uses the microphone for voice messages.",
+              "NSPhotoLibraryUsageDescription": "ShosAI uses your photo library when you attach an image.",
+          }
+          with (project / "Info.plist").open("wb") as handle:
+              plistlib.dump(info, handle, sort_keys=False)
+          PY
+
+          mkdir -p _CIApp/ShosAI.xcodeproj
+          cat > _CIApp/ShosAI.xcodeproj/project.pbxproj <<'PBXPROJ'
+          // !$*UTF8*$!
+          {
+            archiveVersion = 1;
+            classes = {};
+            objectVersion = 56;
+            objects = {
+              000000000000000000000001 = { isa = PBXProject; attributes = { LastUpgradeCheck = 1600; TargetAttributes = { 000000000000000000000010 = { CreatedOnToolsVersion = 16.0; }; }; }; buildConfigurationList = 000000000000000000000020; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en, Base); mainGroup = 000000000000000000000002; productRefGroup = 000000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (000000000000000000000010); };
+              000000000000000000000002 = { isa = PBXGroup; children = (000000000000000000000009, 000000000000000000000003, 000000000000000000000008); sourceTree = "<group>"; };
+              000000000000000000000003 = { isa = PBXGroup; children = (000000000000000000000011); name = Products; sourceTree = "<group>"; };
+              000000000000000000000004 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShosAIApp.swift; sourceTree = "<group>"; };
+              000000000000000000000005 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShosStore.swift; sourceTree = "<group>"; };
+              000000000000000000000006 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
+              000000000000000000000007 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsViews.swift; sourceTree = "<group>"; };
+              000000000000000000000008 = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+              000000000000000000000009 = { isa = PBXGroup; children = (000000000000000000000004, 000000000000000000000005, 000000000000000000000006, 000000000000000000000007); path = ShosAI; sourceTree = "<group>"; };
+              000000000000000000000010 = { isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000021; buildPhases = (000000000000000000000030, 000000000000000000000031, 000000000000000000000032); buildRules = (); dependencies = (); name = ShosAI; productName = ShosAI; productReference = 000000000000000000000011; productType = "com.apple.product-type.application"; };
+              000000000000000000000011 = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ShosAI.app; sourceTree = BUILT_PRODUCTS_DIR; };
+              000000000000000000000012 = { isa = PBXBuildFile; fileRef = 000000000000000000000004; };
+              000000000000000000000013 = { isa = PBXBuildFile; fileRef = 000000000000000000000005; };
+              000000000000000000000014 = { isa = PBXBuildFile; fileRef = 000000000000000000000006; };
+              000000000000000000000015 = { isa = PBXBuildFile; fileRef = 000000000000000000000007; };
+              000000000000000000000030 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (000000000000000000000012, 000000000000000000000013, 000000000000000000000014, 000000000000000000000015); runOnlyForDeploymentPostprocessing = 0; };
+              000000000000000000000031 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+              000000000000000000000032 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+              000000000000000000000020 = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000050, 000000000000000000000051); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+              000000000000000000000021 = { isa = XCConfigurationList; buildConfigurations = (000000000000000000000052, 000000000000000000000053); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+              000000000000000000000050 = { isa = XCBuildConfiguration; buildSettings = { SWIFT_VERSION = 5.0; }; name = Debug; };
+              000000000000000000000051 = { isa = XCBuildConfiguration; buildSettings = { SWIFT_VERSION = 5.0; }; name = Release; };
+              000000000000000000000052 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = ai.shos.mobile; INFOPLIST_FILE = Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; TARGETED_DEVICE_FAMILY = "1,2"; SWIFT_VERSION = 5.0; }; name = Debug; };
+              000000000000000000000053 = { isa = XCBuildConfiguration; buildSettings = { PRODUCT_BUNDLE_IDENTIFIER = ai.shos.mobile; INFOPLIST_FILE = Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 16.0; SDKROOT = iphoneos; TARGETED_DEVICE_FAMILY = "1,2"; SWIFT_VERSION = 5.0; }; name = Release; };
+            };
+            rootObject = 000000000000000000000001;
+          }
+          PBXPROJ
+
+      - name: Build unsigned app
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project _CIApp/ShosAI.xcodeproj \
+            -scheme ShosAI \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath _CIApp/build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            archive -archivePath _CIApp/ShosAI.xcarchive
+
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          app="_CIApp/ShosAI.xcarchive/Products/Applications/ShosAI.app"
+          test -d "$app"
+          mkdir -p _CIApp/Payload
+          cp -R "$app" _CIApp/Payload/
+          /usr/bin/ditto -c -k --sequesterRsrc --keepParent _CIApp/Payload ShosAI-3.3.0-unsigned.ipa
+          unzip -l ShosAI-3.3.0-unsigned.ipa | sed -n '1,30p'
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShosAI-3.3.0-unsigned-ipa
+          path: ShosAI-iOS/ShosAI-3.3.0-unsigned.ipa
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Upload archive for later signing
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShosAI-3.3.0-xcarchive
+          path: ShosAI-iOS/_CIApp/ShosAI.xcarchive
+          if-no-files-found: error
+          compression-level: 0
