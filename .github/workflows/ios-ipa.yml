@@ -1,11 +1,11 @@
 name: Build ShosAI iOS IPA
 
 on:
+  workflow_dispatch:
   push:
     paths:
-      - 'ShosAI-iOS/**'
-      - '.github/workflows/ios-ipa.yml'
-  workflow_dispatch:
+      - "ShosAI-iOS/**"
+      - ".github/workflows/ios-ipa.yml"
 
 permissions:
   contents: read
@@ -13,12 +13,10 @@ permissions:
 jobs:
   build-unsigned-ipa:
     name: Build unsigned iOS IPA
-    runs-on: macos-15
-    timeout-minutes: 30
+    runs-on: macos-15-large
     defaults:
       run:
         working-directory: ShosAI-iOS
-
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -32,11 +30,38 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          rm -rf _CIApp
-          mkdir -p _CIApp/ShosAI.xcodeproj _CIApp/ShosAI
-          cp ShosAI/*.swift _CIApp/ShosAI/
-          cp ShosAI/Info.plist _CIApp/Info.plist
+          python3 - <<'PY'
+          from pathlib import Path
+          import plistlib
 
+          root = Path.cwd()
+          project = root / "_CIApp"
+          project.mkdir(exist_ok=True)
+          (project / "ShosAI").mkdir(exist_ok=True)
+
+          for source in (root / "ShosAI").glob("*.swift"):
+              (project / "ShosAI" / source.name).write_bytes(source.read_bytes())
+
+          info = {
+              "CFBundleDisplayName": "ShosAI",
+              "CFBundleIdentifier": "ai.shos.mobile",
+              "CFBundleName": "ShosAI",
+              "CFBundleShortVersionString": "3.3.0",
+              "CFBundleVersion": "36",
+              "UILaunchScreen": {"UIColorName": "LaunchBackground"},
+              "UISupportedInterfaceOrientations": [
+                  "UIInterfaceOrientationPortrait",
+                  "UIInterfaceOrientationLandscapeLeft",
+                  "UIInterfaceOrientationLandscapeRight",
+              ],
+              "NSMicrophoneUsageDescription": "ShosAI uses the microphone for voice messages.",
+              "NSPhotoLibraryUsageDescription": "ShosAI uses your photo library when you attach an image.",
+          }
+          with (project / "Info.plist").open("wb") as handle:
+              plistlib.dump(info, handle, sort_keys=False)
+          PY
+
+          mkdir -p _CIApp/ShosAI.xcodeproj
           cat > _CIApp/ShosAI.xcodeproj/project.pbxproj <<'PBXPROJ'
           // !$*UTF8*$!
           {
