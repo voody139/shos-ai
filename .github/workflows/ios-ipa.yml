@@ -1,11 +1,11 @@
 name: Build ShosAI iOS IPA
 
 on:
-  workflow_dispatch:
   push:
     paths:
-      - "ShosAI-iOS/**"
-      - ".github/workflows/ios-ipa.yml"
+      - 'ShosAI-iOS/**'
+      - '.github/workflows/ios-ipa.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -14,9 +14,11 @@ jobs:
   build-unsigned-ipa:
     name: Build unsigned iOS IPA
     runs-on: macos-15
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: ShosAI-iOS
+
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -30,38 +32,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-          import plistlib
+          rm -rf _CIApp
+          mkdir -p _CIApp/ShosAI.xcodeproj _CIApp/ShosAI
+          cp ShosAI/*.swift _CIApp/ShosAI/
+          cp ShosAI/Info.plist _CIApp/Info.plist
 
-          root = Path.cwd()
-          project = root / "_CIApp"
-          project.mkdir(exist_ok=True)
-          (project / "ShosAI").mkdir(exist_ok=True)
-
-          for source in (root / "ShosAI").glob("*.swift"):
-              (project / "ShosAI" / source.name).write_bytes(source.read_bytes())
-
-          info = {
-              "CFBundleDisplayName": "ShosAI",
-              "CFBundleIdentifier": "ai.shos.mobile",
-              "CFBundleName": "ShosAI",
-              "CFBundleShortVersionString": "3.3.0",
-              "CFBundleVersion": "36",
-              "UILaunchScreen": {"UIColorName": "LaunchBackground"},
-              "UISupportedInterfaceOrientations": [
-                  "UIInterfaceOrientationPortrait",
-                  "UIInterfaceOrientationLandscapeLeft",
-                  "UIInterfaceOrientationLandscapeRight",
-              ],
-              "NSMicrophoneUsageDescription": "ShosAI uses the microphone for voice messages.",
-              "NSPhotoLibraryUsageDescription": "ShosAI uses your photo library when you attach an image.",
-          }
-          with (project / "Info.plist").open("wb") as handle:
-              plistlib.dump(info, handle, sort_keys=False)
-          PY
-
-          mkdir -p _CIApp/ShosAI.xcodeproj
           cat > _CIApp/ShosAI.xcodeproj/project.pbxproj <<'PBXPROJ'
           // !$*UTF8*$!
           {
@@ -98,17 +73,46 @@ jobs:
           }
           PBXPROJ
 
+          mkdir -p _CIApp/ShosAI.xcodeproj/xcshareddata/xcschemes
+          cat > _CIApp/ShosAI.xcodeproj/xcshareddata/xcschemes/ShosAI.xcscheme <<'XCSCHEME'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <Scheme LastUpgradeVersion="1600" version="1.7">
+             <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="YES">
+                <BuildActionEntries>
+                   <BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForProfiling="YES" buildForArchiving="YES" buildForAnalyzing="YES">
+                      <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="000000000000000000000010" BuildableName="ShosAI.app" BlueprintName="ShosAI" ReferencedContainer="container:ShosAI.xcodeproj"/>
+                   </BuildActionEntry>
+                </BuildActionEntries>
+             </BuildAction>
+             <LaunchAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.DebuggerFoundation.Launcher.LLDB" useCustomWorkingDirectory="NO" ignoresPersistentStateOnLaunch="NO" debugDocumentVersioning="YES" allowLocationSimulation="YES">
+                <BuildableProductRunnable runnableDebuggingMode="0">
+                   <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="000000000000000000000010" BuildableName="ShosAI.app" BlueprintName="ShosAI" ReferencedContainer="container:ShosAI.xcodeproj"/>
+                </BuildableProductRunnable>
+             </LaunchAction>
+             <ProfileAction buildConfiguration="Release" shouldUseLaunchSchemeArgsEnv="YES" savedToolIdentifier="" useCustomWorkingDirectory="NO" debugDocumentVersioning="YES">
+                <BuildableProductRunnable runnableDebuggingMode="0">
+                   <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="000000000000000000000010" BuildableName="ShosAI.app" BlueprintName="ShosAI" ReferencedContainer="container:ShosAI.xcodeproj"/>
+                </BuildableProductRunnable>
+             </ProfileAction>
+             <AnalyzeAction buildConfiguration="Debug"/>
+             <ArchiveAction buildConfiguration="Release" revealArchiveInOrganizer="YES"/>
+          </Scheme>
+          XCSCHEME
+
       - name: Build unsigned app
         run: |
           set -euo pipefail
+          xcodebuild -project _CIApp/ShosAI.xcodeproj -list
           xcodebuild \
             -project _CIApp/ShosAI.xcodeproj \
             -scheme ShosAI \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath _CIApp/build \
+            -destination 'generic/platform=iOS' \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
             archive -archivePath _CIApp/ShosAI.xcarchive
 
       - name: Package unsigned IPA
